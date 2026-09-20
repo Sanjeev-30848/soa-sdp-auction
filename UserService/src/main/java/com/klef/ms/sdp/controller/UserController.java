@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.service.UserService;
@@ -48,6 +48,15 @@ public class UserController
                 service.saveUser(request),
                 HttpStatus.CREATED
         );
+    }
+    
+    @PostMapping("/login")
+    public ResponseEntity<UserResponse> userlogin(
+            @Valid @RequestBody LoginRequest request) {
+
+        UserResponse response = service.userLogin(request);
+
+        return ResponseEntity.ok(response);
     }
 
     // display all users
