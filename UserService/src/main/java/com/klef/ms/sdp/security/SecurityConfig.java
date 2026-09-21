@@ -20,7 +20,8 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
         bearerFormat = "JWT",
         scheme = "bearer"
 )
-public class SecurityConfig {
+public class SecurityConfig 
+{
 
     @Autowired
     private JwtFilter jwtFilter;
@@ -48,7 +49,8 @@ public class SecurityConfig {
 
                 .requestMatchers(
                   	"/user/",	// made end point as public
-//                  	"/product/",
+//                  "/product/",
+                  	"/create/room", // end point public
                     "/user/add",
                     "/user/login",
                     "/swagger-ui/**",

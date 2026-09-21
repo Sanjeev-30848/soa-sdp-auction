@@ -20,7 +20,7 @@ public class JwtUtil
     private final String SECRET_KEY =
             "mySecretKeyForSDPMicroservicesProjectJwtAuthentication2026";
 
-    private final long EXPIRATION_TIME = 1000 * 60 * 5;
+    private final long EXPIRATION_TIME = 1000 * 60 * 500;
 
     private SecretKey getSigningKey() 
     {

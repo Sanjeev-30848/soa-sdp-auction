@@ -36,7 +36,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String path = request.getRequestURI();
 
-        if (path.equals("/user/login") || path.equals("/user/add")) 
+        if (path.equals("/user/login") || path.equals("/user/add") || path.equals("/user/create/room")) 
         {
             filterChain.doFilter(request, response);
             return;

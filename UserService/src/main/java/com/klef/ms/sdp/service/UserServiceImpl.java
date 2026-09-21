@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.client.AuctionClient;
+import com.klef.ms.sdp.dto.CreateRoomRequest;
 import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
@@ -14,9 +16,12 @@ import com.klef.ms.sdp.entity.User;
 import com.klef.ms.sdp.repository.UserRepository;
 import com.klef.ms.sdp.security.JwtUtil;
 
-@Service
-public class UserServiceImpl implements UserService {
+import lombok.RequiredArgsConstructor;
 
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService
+{
     @Autowired
     private UserRepository repository;
 
@@ -25,6 +30,8 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private JwtUtil jwtUtil;
+    
+    private final AuctionClient auctionclient;
 
     @Override
     public UserResponse saveUser(UserRequest request) 
@@ -139,4 +146,10 @@ public class UserServiceImpl implements UserService {
                 .role(user.getRole())
                 .build();
     }
+
+	@Override
+	public String createRoom(CreateRoomRequest cr) 
+	{
+		return auctionclient.createRoom(cr);
+	}
 }

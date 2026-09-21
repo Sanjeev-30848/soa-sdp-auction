@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
+
+import com.klef.ms.sdp.dto.CreateRoomRequest;
 import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
@@ -86,4 +88,12 @@ public class UserController
         service.deleteUser(id);
         return ResponseEntity.ok("User deleted successfully");
     }
+    
+    @PostMapping("/create/room")
+    	public ResponseEntity<String> createRoom(@RequestBody CreateRoomRequest cr)
+    	{
+    		String reponse = service.createRoom(cr);
+    		return ResponseEntity.status(201).body(reponse);
+    	}
+    
 }
