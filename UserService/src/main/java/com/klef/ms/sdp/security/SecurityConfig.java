@@ -47,7 +47,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 .requestMatchers(
-                	"/user/",	// made end point as public
+                  	"/user/",	// made end point as public
+//                  	"/product/",
                     "/user/add",
                     "/user/login",
                     "/swagger-ui/**",
