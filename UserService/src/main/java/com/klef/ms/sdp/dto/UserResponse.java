@@ -15,4 +15,5 @@ public class UserResponse
     private String email;
     private String contact;
     private UserRole role;
+    private String token;
 }

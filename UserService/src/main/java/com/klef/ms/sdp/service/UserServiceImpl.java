@@ -27,13 +27,16 @@ public class UserServiceImpl implements UserService {
     private JwtUtil jwtUtil;
 
     @Override
-    public UserResponse saveUser(UserRequest request) {
+    public UserResponse saveUser(UserRequest request) 
+    {
 
-        if (repository.existsByEmail(request.getEmail())) {
+        if (repository.existsByEmail(request.getEmail())) 
+        {
             throw new RuntimeException("Email already exists");
         }
 
-        if (repository.existsByContact(request.getContact())) {
+        if (repository.existsByContact(request.getContact())) 
+        {
             throw new RuntimeException("Contact already exists");
         }
 
@@ -51,8 +54,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getAllUsers() {
-
+    public List<UserResponse> getAllUsers() 
+    {
         return repository.findAll()
                 .stream()
                 .map(this::mapToResponse)
@@ -60,37 +63,27 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse getUserById(Long id) {
-
+    public UserResponse getUserById(Long id) 
+    {
         User user = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "User not found with id : " + id
-                        )
-                );
-
+                        new RuntimeException("User not found with id : " + id));
         return mapToResponse(user);
     }
 
     @Override
-    public UserResponse updateUser(Long id, UserRequest request) {
-
+    public UserResponse updateUser(Long id, UserRequest request) 
+    {
         User user = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "User not found with id : " + id
-                        )
-                );
+                        new RuntimeException("User not found with id : " + id));
 
         user.setName(request.getName());
         user.setEmail(request.getEmail());
 
-        if (request.getPassword() != null &&
-                !request.getPassword().isBlank()) {
-
-            user.setPassword(
-                    passwordEncoder.encode(request.getPassword())
-            );
+        if (request.getPassword() != null &&!request.getPassword().isBlank())
+        {
+            user.setPassword( passwordEncoder.encode(request.getPassword()));
         }
 
         user.setContact(request.getContact());
@@ -102,39 +95,41 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void deleteUser(Long id) {
-
+    public void deleteUser(Long id) 
+    {
         User user = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "User not found with id : " + id
-                        )
-                );
+                        new RuntimeException("User not found with id : " + id));
 
         repository.delete(user);
     }
 
     @Override
-    public UserResponse userLogin(LoginRequest request) {
-
+    public UserResponse userLogin(LoginRequest request) 
+    {
         User user = repository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password")
-                );
+                        new RuntimeException("Invalid email or password"));
 
-        if (!passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword())) {
-
+        if (!passwordEncoder.matches(request.getPassword(),user.getPassword())) 
+        {
             throw new RuntimeException("Invalid email or password");
         }
 
-        jwtUtil.generateToken(user);
+        String token = jwtUtil.generateToken(user);
 
-        return mapToResponse(user);
+        return UserResponse.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .contact(user.getContact())
+                .role(user.getRole())
+                .token(token)
+                .build();
     }
-
-    private UserResponse mapToResponse(User user) {
+    
+    private UserResponse mapToResponse(User user)
+    {
 
         return UserResponse.builder()
                 .id(user.getId())
