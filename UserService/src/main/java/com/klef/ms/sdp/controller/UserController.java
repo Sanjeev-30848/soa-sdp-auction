@@ -40,22 +40,16 @@ public class UserController
 
     // add user
     @PostMapping("/add")
-    public ResponseEntity<UserResponse> saveUser(
-            @Valid @RequestBody UserRequest request) 
+    public ResponseEntity<UserResponse> saveUser(@Valid @RequestBody UserRequest request) 
     {
 
-        return new ResponseEntity<>(
-                service.saveUser(request),
-                HttpStatus.CREATED
-        );
+        return new ResponseEntity<>(service.saveUser(request),HttpStatus.CREATED);
     }
     
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> userlogin(
-            @Valid @RequestBody LoginRequest request) {
-
+    public ResponseEntity<UserResponse> userlogin(@Valid @RequestBody LoginRequest request) 
+    {
         UserResponse response = service.userLogin(request);
-
         return ResponseEntity.ok(response);
     }
 
@@ -63,45 +57,28 @@ public class UserController
     @GetMapping("/displayall")
     public ResponseEntity<List<UserResponse>> getAllUsers() 
     {
-
-        return ResponseEntity.ok(
-                service.getAllUsers()
-        );
+        return ResponseEntity.ok(service.getAllUsers());
     }
 
     // display user by id
     @GetMapping("/display/{id}")
-    public ResponseEntity<UserResponse> getUserById(
-            @PathVariable Long id) 
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) 
     {
-
-        return ResponseEntity.ok(
-                service.getUserById(id)
-        );
+        return ResponseEntity.ok(service.getUserById(id));
     }
 
     // update user
     @PutMapping("/update/{id}")
-    public ResponseEntity<UserResponse> updateUser(
-            @PathVariable Long id,
-            @Valid @RequestBody UserRequest request) 
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @Valid @RequestBody UserRequest request) 
     {
-
-        return ResponseEntity.ok(
-                service.updateUser(id, request)
-        );
+        return ResponseEntity.ok(service.updateUser(id, request));
     }
 
     // delete user
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String> deleteUser(
-            @PathVariable Long id) 
+    public ResponseEntity<String> deleteUser(@PathVariable Long id) 
     {
-
         service.deleteUser(id);
-
-        return ResponseEntity.ok(
-                "User deleted successfully"
-        );
+        return ResponseEntity.ok("User deleted successfully");
     }
 }
