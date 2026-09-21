@@ -38,7 +38,6 @@ public class Room {
     @Column(name = "description", nullable = false, length = 500)
     private String description;
 
-   
     
     @Column(name = "created_by", nullable = false)
     private Long createdBy;

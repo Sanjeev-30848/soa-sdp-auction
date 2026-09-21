@@ -31,14 +31,14 @@ public class RoomController {
 		return "Auction service";
 	}
 	
-	@PostMapping("/create")
-	public ResponseEntity<RoomResponse> createRoom(@RequestBody CreateRoomRequest request) {
+	@PostMapping("/createroom")
+	public ResponseEntity<String> createRoom(@RequestBody CreateRoomRequest request) {
 		RoomResponse response =  rs.createRoom(request);
-		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+		return ResponseEntity.status(HttpStatus.CREATED).body("Room created successfully");
 	}
 	
 	
-	 @GetMapping
+	 @GetMapping("/displayall")
 	    public ResponseEntity<List<RoomResponse>> displayAllRooms() {
 
 	        List<RoomResponse> response = rs.displayAllRooms();

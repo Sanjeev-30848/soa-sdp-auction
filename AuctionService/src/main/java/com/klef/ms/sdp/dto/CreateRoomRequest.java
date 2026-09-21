@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 
 @Data
 @RequiredArgsConstructor
-
 public class CreateRoomRequest {
 	
 	@NotBlank(message = "Auction room name is required")
