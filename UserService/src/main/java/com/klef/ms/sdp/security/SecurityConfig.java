@@ -49,7 +49,7 @@ public class SecurityConfig
 
                 .requestMatchers(
                   	"/user/",	// made end point as public
-//                  "/product/",
+                    "/product/",
                   	"/create/room", // end point public
                     "/user/add",
                     "/user/login",

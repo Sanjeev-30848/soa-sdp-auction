@@ -42,29 +42,23 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        String authorizationHeader =
-                request.getHeader("Authorization");
-
-        if (authorizationHeader != null &&
-            authorizationHeader.startsWith("Bearer ")) {
-
+        String authorizationHeader = request.getHeader("Authorization");
+ 
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) 
+        {
             String token = authorizationHeader.substring(7);
 
-            if (jwtUtil.isTokenValid(token)) {
+            if (jwtUtil.isTokenValid(token)) 
+            {
 
                 String email = jwtUtil.extractEmail(token);
 
                 User user = userRepository.findByEmail(email)
                         .orElse(null);
 
-                if (user != null) {
-
-                    SimpleGrantedAuthority authority =
-                            new SimpleGrantedAuthority(
-                                    "ROLE_" +
-                                    user.getRole().name()
-                            );
-
+                if (user != null) 
+                {
+                	SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     user,
