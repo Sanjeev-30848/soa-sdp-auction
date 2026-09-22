@@ -40,16 +40,14 @@ public class UserController
 
     // Add user - Public
     @PostMapping("/add")
-    public ResponseEntity<UserResponse> saveUser(
-            @Valid @RequestBody UserRequest request) 
+    public ResponseEntity<UserResponse> saveUser(@Valid @RequestBody UserRequest request) 
     {
         return new ResponseEntity<>(service.saveUser(request),HttpStatus.CREATED);
     }
 
     // Login - Public
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> userlogin(
-            @Valid @RequestBody LoginRequest request) 
+    public ResponseEntity<UserResponse> userlogin(@Valid @RequestBody LoginRequest request) 
     {
         UserResponse response = service.userLogin(request);
 
