@@ -1,6 +1,7 @@
 package com.klef.ms.sdp.controller;
 
 import org.springframework.http.ResponseEntity;
+//import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.klef.ms.sdp.dto.CreatePaymentRequest;
@@ -31,19 +32,20 @@ public class PaymentController {
         return ResponseEntity.ok(orderResponse);
     }
 
-
-    // =========================================================
-    // VERIFY PAYMENT
-    // =========================================================
-
+    
+    //===========================================================
+    //VERIFY PAYMENT BY ADMIN
+    //===========================================================
+//    
+  // @PreAuthorize("hasRole('ADMIN')")
+    
     @PostMapping("/verify")
     public ResponseEntity<PaymentResponse> verifyPayment(
             @Valid @RequestBody PaymentVerificationRequest request) {
 
-    	PaymentResponse response= paymentService.verifyPayment(request);
-    	
-    	return ResponseEntity.ok(response); 
-    	
+        return ResponseEntity.ok(
+                paymentService.verifyPayment(request)
+        );
     }
 
 

@@ -2,15 +2,16 @@ package com.klef.ms.sdp.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.UUID;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.client.NotificationClient;
 import com.klef.ms.sdp.dto.CreatePaymentRequest;
-// import com.klef.ms.sdp.client.NotificationClient;
-// import com.klef.ms.sdp.dto.NotificationRequest;
+import com.klef.ms.sdp.dto.NotificationRequest;
 import com.klef.ms.sdp.dto.OrderResponse;
 import com.klef.ms.sdp.dto.PaymentResponse;
 import com.klef.ms.sdp.dto.PaymentVerificationRequest;
@@ -30,8 +31,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final RazorpayClient razorpayClient;
 
-    // Notification Service is not available yet
-    // private final NotificationClient notificationClient;
+  
+     private final NotificationClient notificationClient;
 
     @Value("${razorpay.key.secret}")
     private String razorpaySecret;
@@ -129,33 +130,31 @@ public class PaymentServiceImpl implements PaymentService {
             );
         }
     }
+    
+    
+    
+    
 
 
     // =========================================================
-    // VERIFY PAYMENT
+    // VERIFY PAYMENT ONLY BY ADMIN
     // =========================================================
 
     @Override
-    public PaymentResponse verifyPayment(PaymentVerificationRequest request) {
+    public PaymentResponse verifyPayment(
+            PaymentVerificationRequest request) {
 
         try {
 
-            // Find payment from database
             Payment payment = paymentRepository
-
-                    .findByPaymentLinkId(
-                            request.getPaymentLinkId()
-                    )
-
+                    .findByPaymentLinkId(request.getPaymentLinkId())
                     .orElseThrow(() ->
                             new RuntimeException(
                                     "Payment not found for payment link: "
-                                            + request.getPaymentLinkId()
+                                    + request.getPaymentLinkId()
                             )
                     );
 
-
-            // Razorpay verification data
             JSONObject verificationData = new JSONObject();
 
             verificationData.put(
@@ -183,46 +182,14 @@ public class PaymentServiceImpl implements PaymentService {
                     request.getRazorpaySignature()
             );
 
-
-            // Verify Razorpay signature
+            // Only verify
             Utils.verifyPaymentLink(
                     verificationData,
                     razorpaySecret
             );
 
 
-            // Update payment
-            payment.setRazorpayPaymentId(
-                    request.getRazorpayPaymentId()
-            );
-
-            payment.setPaymentStatus(
-                    request.getPaymentLinkStatus()
-            );
-
-            payment.setTransactionId(
-                    request.getRazorpayPaymentId()
-            );
-
-            payment.setUpdatedAt(
-                    LocalDateTime.now()
-            );
-
-
-            // Save updated payment
-            paymentRepository.save(payment);
-
-
-            // Notification Service will be added later
-            // if ("paid".equalsIgnoreCase(
-            //         request.getPaymentLinkStatus())) {
-            //
-            //     sendSuccessNotification(payment);
-            // }
-
-
             return convertToResponse(payment);
-
 
         } catch (Exception e) {
 
@@ -233,8 +200,12 @@ public class PaymentServiceImpl implements PaymentService {
             );
         }
     }
-
-
+    
+    
+    
+    
+    
+    
      // =========================================================
     // RAZORPAY WEBHOOK
     // =========================================================
@@ -362,8 +333,8 @@ public class PaymentServiceImpl implements PaymentService {
             paymentRepository.save(payment);
 
 
-            // Notification Service will be added later
-            // sendSuccessNotification(payment);
+             //call the sendSuccessNotification method in this class
+            sendSuccessNotification(payment);
 
 
         } catch (Exception e) {
@@ -402,9 +373,6 @@ public class PaymentServiceImpl implements PaymentService {
     // SEND SUCCESS NOTIFICATION
     // =========================================================
 
-    /*
-    // Keep this method commented until Notification Service
-    // is created.
 
     private void sendSuccessNotification(
             Payment payment) {
@@ -435,7 +403,11 @@ public class PaymentServiceImpl implements PaymentService {
                                             + payment.getAmount()
                                             + " for Auction ID "
                                             + payment.getAuctionId()
-                                            + " was successful."
+                                            + " was successful.\n\n"
+                                          
+                                            + "THANK YOU,\n"
+                                            +payment.getCustomerName().toUpperCase()
+                                           
                             )
 
                             .notificationType(
@@ -447,19 +419,19 @@ public class PaymentServiceImpl implements PaymentService {
 
             // OpenFeign call to Notification Service
 
-            // notificationClient.sendNotification(
-            //         notification
-            // );
+             notificationClient.sendNotification(
+                    notification
+            );
 
         } catch (Exception e) {
 
             System.err.println(
-                    "Notification failed: "
+                    "Notification failed to Sent: "
                             + e.getMessage()
             );
         }
     }
-    */
+    
 
 
     // =========================================================

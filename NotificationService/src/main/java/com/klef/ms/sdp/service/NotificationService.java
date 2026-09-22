@@ -1,5 +1,11 @@
 package com.klef.ms.sdp.service;
 
-public class NotificationService {
+import com.klef.ms.sdp.dto.NotificationRequest;
 
+public interface NotificationService {
+
+	
+	
+    void sendNotification(NotificationRequest request);
+    
 }
