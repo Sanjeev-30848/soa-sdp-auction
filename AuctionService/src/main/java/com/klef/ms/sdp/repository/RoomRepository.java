@@ -9,4 +9,6 @@ import com.klef.ms.sdp.entity.Room;
 public interface RoomRepository extends JpaRepository<Room , Long> {
 	
 	
+	boolean existsById(Long id);
+	
 }
