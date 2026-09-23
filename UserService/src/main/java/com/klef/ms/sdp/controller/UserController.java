@@ -1,10 +1,8 @@
 package com.klef.ms.sdp.controller;
 
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,11 +13,15 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
 
+import com.klef.ms.sdp.dto.CreateRoomRequest;
+import com.klef.ms.sdp.dto.LoginRequest;
+import com.klef.ms.sdp.dto.RoomResponse;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.service.UserService;
-
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 @RestController
@@ -28,7 +30,6 @@ import jakarta.validation.Valid;
 @CrossOrigin("*")
 public class UserController 
 {
-
     @Autowired
     private UserService service;
 
@@ -37,62 +38,101 @@ public class UserController
     {
         return "User Service Project";
     }
+    
+    @GetMapping("/test")
+    public String Test() {
+    	return "User service is running";
+    }
 
-    // add user
+    // Add user - Public
     @PostMapping("/add")
     public ResponseEntity<UserResponse> saveUser(
             @Valid @RequestBody UserRequest request) 
     {
-
-        return new ResponseEntity<>(
-                service.saveUser(request),
-                HttpStatus.CREATED
-        );
+    	System.out.println("Request recieved to create user");
+        return new ResponseEntity<>(service.saveUser(request),HttpStatus.CREATED);
     }
 
-    // display all users
+    // Login - Public
+    @PostMapping("/login")
+    public ResponseEntity<UserResponse> userlogin(
+            @Valid @RequestBody LoginRequest request) 
+    {
+    	System.out.println("Request recieved to login");
+        UserResponse response = service.userLogin(request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Display all users - JWT Required
     @GetMapping("/displayall")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<List<UserResponse>> getAllUsers() 
     {
-
-        return ResponseEntity.ok(
-                service.getAllUsers()
-        );
+    	System.out.println("Request recieved to display all user");
+        return ResponseEntity.ok(service.getAllUsers());
     }
 
-    // display user by id
+    // Display user by id - JWT Required
     @GetMapping("/display/{id}")
-    public ResponseEntity<UserResponse> getUserById(
-            @PathVariable Long id) 
+    @SecurityRequirement(name = "bearerAuth")
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) 
     {
-
-        return ResponseEntity.ok(
-                service.getUserById(id)
-        );
+    	System.out.println("Request recieved to get user by id ");
+        return ResponseEntity.ok(service.getUserById(id));
     }
 
-    // update user
+    // Update user - JWT Required
     @PutMapping("/update/{id}")
-    public ResponseEntity<UserResponse> updateUser(
-            @PathVariable Long id,
-            @Valid @RequestBody UserRequest request) 
+    @SecurityRequirement(name = "bearerAuth")
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id,@Valid @RequestBody UserRequest request) 
     {
-
-        return ResponseEntity.ok(
-                service.updateUser(id, request)
-        );
+    	System.out.println("Request recieved to update user ");
+        return ResponseEntity.ok(service.updateUser(id, request));
     }
 
-    // delete user
+    // Delete user - JWT Required
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String> deleteUser(
-            @PathVariable Long id) 
+    @SecurityRequirement(name = "bearerAuth")
+    public ResponseEntity<String> deleteUser(@PathVariable Long id) 
     {
-
+    	System.out.println("Request recieved to delete user");
         service.deleteUser(id);
-
-        return ResponseEntity.ok(
-                "User deleted successfully"
-        );
+        return ResponseEntity.ok("User deleted successfully");
     }
+    
+    @PostMapping("/create/room")
+    public ResponseEntity<RoomResponse> createRoom(
+            @RequestBody CreateRoomRequest cr) {
+
+        System.out.println("Request received to create room");
+
+        RoomResponse response = service.createRoom(cr);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+    
+    @PostMapping("/updateroom/{id}")
+    public ResponseEntity<RoomResponse> updateRoom(
+            @RequestBody CreateRoomRequest cr,
+            @PathVariable Long id) {
+
+        System.out.println("Request received to update room");
+
+        RoomResponse response = service.updateRoom(cr, id);
+
+        return ResponseEntity.ok(response);
+    }
+    
+    
+    
+    @GetMapping("/displayallrooms")
+    public ResponseEntity<List<RoomResponse>> displayAllRooms() {
+    	System.out.println("Request recieved to display rooms");
+    	return ResponseEntity.status(200).body(service.displayAllRooms());
+    }
+    
+    
 }

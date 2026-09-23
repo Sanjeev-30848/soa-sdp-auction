@@ -31,14 +31,14 @@ public class RoomController {
 		return "Auction service";
 	}
 	
-	@PostMapping("/create")
+	@PostMapping("/createroom")
 	public ResponseEntity<RoomResponse> createRoom(@RequestBody CreateRoomRequest request) {
 		RoomResponse response =  rs.createRoom(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 	
 	
-	 @GetMapping
+	 @GetMapping("/displayall")
 	    public ResponseEntity<List<RoomResponse>> displayAllRooms() {
 
 	        List<RoomResponse> response = rs.displayAllRooms();
@@ -104,7 +104,13 @@ public class RoomController {
 	    @PutMapping("/updateroom/{id}")
 	    public ResponseEntity<RoomResponse> updateRoom(@PathVariable Long id , @RequestBody CreateRoomRequest request) {
 	    	RoomResponse response = rs.updateRoom(request, id) ;
-	    	return ResponseEntity.status(200).body(response) ;
+	    	return ResponseEntity.status(200).body(response);
+	    }
+	    
+	    @GetMapping("/roomexists/{id}")
+	    public ResponseEntity<Boolean> roomExistsOrNot(@PathVariable Long id) {
+	    	boolean found = rs.roomexists(id);
+	    	return ResponseEntity.ok(found);
 	    }
 	
 	

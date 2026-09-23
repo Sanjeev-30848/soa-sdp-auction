@@ -4,12 +4,15 @@ import java.util.List;
 
 import com.klef.ms.sdp.dto.BidRequest;
 import com.klef.ms.sdp.dto.BidResponse;
+import com.klef.ms.sdp.dto.UserResponse;
 
 public interface BidService {
 	
 	public String addBid(BidRequest request );
 	
-	public void getwinner(Long productId);
+	
+	
+	  Long getwinner(Long productId);
 	
 	public List<Long> getAllWinners(Long roomId);
 	
@@ -17,6 +20,6 @@ public interface BidService {
 
 	public List<BidResponse> getBidHistoryInRoom(Long roomId);
 	
-
+	public UserResponse getUser(Long userid);
 
 }

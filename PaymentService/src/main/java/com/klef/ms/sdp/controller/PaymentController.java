@@ -20,6 +20,14 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
+    
+    
+    
+    @GetMapping("/test")
+    public ResponseEntity<String> test() {
+    	return ResponseEntity.ok("payment-service");
+    	
+    }
 
     // =========================================================
     // CREATE PAYMENT LINK
