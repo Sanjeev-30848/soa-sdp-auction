@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 /.metadata/
 =======
 HELP.md
@@ -36,3 +37,11 @@ build/
 .vscode/
 .metadata/ 
 >>>>>>> origin/Sanjeev
+=======
+.metadata/
+target/
+.classpath
+.project
+.settings/
+bin/
+>>>>>>> 81485a6714963e4af1ab23e18b0c344b89b53b75

@@ -1,21 +1,27 @@
 package com.klef.ms.sdp.service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.klef.ms.sdp.client.AuctionClient;
 import com.klef.ms.sdp.dto.CreateRoomRequest;
 import com.klef.ms.sdp.dto.LoginRequest;
+import com.klef.ms.sdp.dto.RoomResponse;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.entity.User;
 import com.klef.ms.sdp.repository.UserRepository;
 import com.klef.ms.sdp.security.JwtUtil;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -110,20 +116,25 @@ public class UserServiceImpl implements UserService
 
         repository.delete(user);
     }
-
     @Override
-    public UserResponse userLogin(LoginRequest request) 
-    {
+    public UserResponse userLogin(LoginRequest request) {
+
         User user = repository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
                         new RuntimeException("Invalid email or password"));
 
-        if (!passwordEncoder.matches(request.getPassword(),user.getPassword())) 
-        {
+        if (!passwordEncoder.matches(
+                request.getPassword(),
+                user.getPassword())) {
+
             throw new RuntimeException("Invalid email or password");
         }
 
-        String token = jwtUtil.generateToken(user);
+        UserDetails userDetails =
+                loadUserByUsername(user.getEmail());
+
+        String token =
+                jwtUtil.generateToken(userDetails);
 
         return UserResponse.builder()
                 .id(user.getId())
@@ -148,8 +159,74 @@ public class UserServiceImpl implements UserService
     }
 
 	@Override
-	public String createRoom(CreateRoomRequest cr) 
+	@CircuitBreaker(name="AuctionService" ,
+	fallbackMethod = "AuctionServiceFallBackString")
+	public RoomResponse createRoom(CreateRoomRequest cr) 
 	{
 		return auctionclient.createRoom(cr);
 	}
+
+	@Override
+	public UserDetails loadUserByUsername(String username) {
+
+	    User user = repository.findByEmail(username)
+	            .orElseThrow(() ->
+	                    new UsernameNotFoundException(
+	                            "User not found with email: " + username));
+
+	    return org.springframework.security.core.userdetails.User
+	            .withUsername(user.getEmail())
+	            .password(user.getPassword())
+	            .authorities(
+	                    new SimpleGrantedAuthority(
+	                            "ROLE_" + user.getRole().name()
+	                    )
+	            )
+	            .build();
+	}
+
+	@CircuitBreaker(
+		    name = "AuctionService",
+		    fallbackMethod = "updateRoomFallback"
+		)
+		public RoomResponse updateRoom(
+		        CreateRoomRequest cr,
+		        Long id) {
+
+		    return auctionclient.updateRoom(cr, id);
+		}
+
+		public RoomResponse updateRoomFallback(
+		        CreateRoomRequest cr,
+		        Long id,
+		        Throwable throwable) {
+
+		    System.out.println("AuctionService is not available");
+		    return null;
+		}
+	
+	public RoomResponse AuctionServiceFallBackString(CreateRoomRequest cr ,Throwable throwable) {
+		System.out.println("AuctionService is not available ");
+		RoomResponse r = new RoomResponse();
+		r = null;
+		return r;
+	}
+	
+	
+	@Override
+	@CircuitBreaker(name="AuctionService"
+	, fallbackMethod = "AuctionServiceFallBack")
+	public List<RoomResponse> displayAllRooms() {
+		return auctionclient.displayAllRooms();
+//		return null;
+	}
+	
+	public List<RoomResponse> AuctionServiceFallBack(Throwable throwable) {
+		System.out.println("Auction service  unavaialble for a while ");
+		return Collections.emptyList();
+		
+	}
+	
+		
+	
 }

@@ -1,0 +1,32 @@
+package com.klef.ms.sdp.dto;
+
+import java.time.LocalDateTime;
+
+
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+
+@Data
+@Builder
+//  when ever we use builder ,  we must ensure there is AllArgsConstructor
+@RequiredArgsConstructor
+@AllArgsConstructor
+public class RoomResponse 
+{
+
+	public Long id ;
+	
+	public String name ;
+	
+	public String description ; 
+	
+	public LocalDateTime createdAt ;
+	
+    private Long createdBy;
+   
+
+    private String status;
+}

@@ -7,8 +7,10 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.client.UserClient;
 import com.klef.ms.sdp.dto.CreateRoomRequest;
 import com.klef.ms.sdp.dto.RoomResponse;
+import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.entity.Room;
 import com.klef.ms.sdp.entity.RoomStatus;
 import com.klef.ms.sdp.repository.RoomRepository;
@@ -19,20 +21,28 @@ public class RoomServiceImpl implements RoomService {
 	@Autowired
 	private RoomRepository roomrepo ;
 	
+	
+	@Autowired
+	private UserClient userclient ;
+	
+	
 	@Override
 	public RoomResponse createRoom(CreateRoomRequest request) {
-		Room room = Room.builder()
-				.name(request.getName())
-				.description(request.getDescription())
-				.createdBy(request.getAdminId())
-				.status(RoomStatus.DRAFT)
-				.createdAt(LocalDateTime.now())
-				.build(); 
-		roomrepo.save(room);
-		
-		RoomResponse rs = mapToResponse(room);
-		
-		return rs ;
+
+	    UserResponse user = userclient.getUserById(request.getAdminId());
+
+	    if (!"ADMIN".equals(user.getRole())) {
+	        throw new RuntimeException("Only an admin can create a room");
+	    }
+	    Room room = new Room();
+	    room.setName(request.getName());
+	    room.setDescription(request.getDescription());
+	    room.setCreatedBy(user.getId());
+	    room.setStatus(RoomStatus.DRAFT);
+	    room.setCreatedAt(LocalDateTime.now());
+
+	    Room saved = roomrepo.save(room);
+	    return mapToResponse(saved);
 	}
 
 	@Override
@@ -127,6 +137,18 @@ public class RoomServiceImpl implements RoomService {
 		    roomrepo.save(room);
 		    
 		return mapToResponse(room);
+	}
+
+	@Override
+	public UserResponse getUserById(Long id) {
+
+	    UserResponse user = userclient.getUserById(id);
+
+	    if (user == null) {
+	        throw new RuntimeException("User not found with id: " + id);
+	    }
+
+	    return user;
 	}
 	
 	

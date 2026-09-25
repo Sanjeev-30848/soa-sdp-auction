@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.klef.ms.sdp.dto.CreateRoomRequest;
 import com.klef.ms.sdp.dto.RoomResponse;
+import com.klef.ms.sdp.dto.UserResponse;
 
 public interface RoomService {
 
@@ -23,5 +24,7 @@ public interface RoomService {
 	public RoomResponse startAuction(long id);
 	
 	public RoomResponse pauseRoom(long id);
+	
+	public UserResponse getUserById(Long id);
 	
 }

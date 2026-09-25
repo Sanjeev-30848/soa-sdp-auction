@@ -6,7 +6,8 @@ import org.springframework.stereotype.Repository;
 import com.klef.ms.sdp.entity.Room;
 
 @Repository
-public interface RoomRepository extends JpaRepository<Room , Long> {
+public interface RoomRepository extends JpaRepository<Room , Long> 
+{
 	
 	
 }
