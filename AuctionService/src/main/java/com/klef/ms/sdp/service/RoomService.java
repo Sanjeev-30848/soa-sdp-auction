@@ -27,4 +27,6 @@ public interface RoomService {
 	
 	public UserResponse getUserById(Long id);
 	
+	public boolean roomexists(Long id);
 }
+

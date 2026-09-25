@@ -40,7 +40,7 @@ public class UserController
     }
     
     @GetMapping("/test")
-    public String Test() 
+    public String Test()
     {
     	return "User service is running";
     }
@@ -113,21 +113,20 @@ public class UserController
     }
     
     @PostMapping("/updateroom/{id}")
-    public ResponseEntity<RoomResponse> updateRoom(@RequestBody CreateRoomRequest cr,@PathVariable Long id) 
-    {
+    public ResponseEntity<RoomResponse> updateRoom(@RequestBody CreateRoomRequest cr, @PathVariable Long id) {
+
         System.out.println("Request received to update room");
 
         RoomResponse response = service.updateRoom(cr, id);
 
         return ResponseEntity.ok(response);
     }
-    
-    
-    
+  
+   
     @GetMapping("/displayallrooms")
-    public ResponseEntity<List<RoomResponse>> displayAllRooms() 
-    
-    {
+
+    public ResponseEntity<List<RoomResponse>> displayAllRooms() {
+
     	System.out.println("Request recieved to display rooms");
     	return ResponseEntity.status(200).body(service.displayAllRooms());
     }

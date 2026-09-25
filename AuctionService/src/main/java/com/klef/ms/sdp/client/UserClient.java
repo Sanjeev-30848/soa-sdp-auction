@@ -8,9 +8,10 @@ import com.klef.ms.sdp.configuration.FeignConfig;
 import com.klef.ms.sdp.dto.UserResponse;
 
 @FeignClient(name = "UserService",configuration = FeignConfig.class   )
-
 public interface UserClient 
 {
+
 	  @GetMapping("/user/display/{id}")
 	    UserResponse getUserById(@PathVariable("id") Long id);
 }
+

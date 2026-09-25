@@ -50,8 +50,13 @@ public class SecurityConfig
                     "/user/test",
                     "/user/add",
                     "/user/login",
+
                     "/user/updateroom",
                     "/user/display/{id}",
+
+//                    "/user/updateroom",
+//                    "/user/display/**",
+
                     "/swagger-ui/**",
                     "/v3/api-docs/**",
                     "/actuator/**"

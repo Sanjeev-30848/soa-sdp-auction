@@ -151,7 +151,10 @@ public class RoomServiceImpl implements RoomService {
 	    return user;
 	}
 	
-	
-	
+	@Override
+	public boolean roomexists(Long id) 
+	{
+		return roomrepo.existsById(id);
 
+}
 }

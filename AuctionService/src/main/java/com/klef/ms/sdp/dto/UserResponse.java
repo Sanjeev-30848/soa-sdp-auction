@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 //@RequiredArgsConstructor
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserResponse 
-{
 
+public class UserResponse
+{
     private Long id;
     private String name;
     private String email;

@@ -16,7 +16,6 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtil 
 {
-
     @Value("${jwt.secret}")
     private String SECRET;
 
@@ -24,9 +23,11 @@ public class JwtUtil
     private long expiration;
 
 
-   
-
-    public String generateToken(UserDetails userDetails) {
+    // =========================
+    // Generate JWT
+    // =========================
+    public String generateToken(UserDetails userDetails) 
+    {
 
         String role = userDetails.getAuthorities()
                 .iterator()
@@ -46,6 +47,9 @@ public class JwtUtil
     }
 
 
+    // =========================
+    // Extract username/email
+
 
     public String extractUsername(String token) {
 
@@ -54,6 +58,9 @@ public class JwtUtil
     }
 
 
+    // =========================
+    // Validate JWT
+    // =========================
 
     public boolean validateToken(
             String token,
@@ -66,6 +73,9 @@ public class JwtUtil
     }
 
 
+    // =========================
+    // Check expiration
+    // =========================
 
     private boolean isTokenExpired(String token) {
 

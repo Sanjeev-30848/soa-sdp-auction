@@ -105,6 +105,13 @@ public class RoomController {
 	    public ResponseEntity<RoomResponse> updateRoom(@PathVariable Long id , @RequestBody CreateRoomRequest request) {
 	    	RoomResponse response = rs.updateRoom(request, id) ;
 	    	return ResponseEntity.status(200).body(response);
+
+	    }
+	    
+	    @GetMapping("/roomexists/{id}")
+	    public ResponseEntity<Boolean> roomExistsOrNot(@PathVariable Long id) {
+	    	boolean found = rs.roomexists(id);
+	    	return ResponseEntity.ok(found);
 	    }
 	
 	
