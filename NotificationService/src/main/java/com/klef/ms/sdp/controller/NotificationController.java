@@ -15,7 +15,14 @@ import lombok.RequiredArgsConstructor;
 public class NotificationController {
 
     private final NotificationService notificationService;
-
+    
+    
+    @GetMapping("/test")
+   public ResponseEntity<String> test(){
+	   
+	   return ResponseEntity.ok("notication-service");
+   }
+    
     @PostMapping("/send")
     public ResponseEntity<String> sendNotification( @Valid @RequestBody NotificationRequest request) {
 

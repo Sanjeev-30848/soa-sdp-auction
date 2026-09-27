@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import com.klef.ms.sdp.dto.NotificationRequest;
 
 @FeignClient(
-        name = "NOTIFICATION-SERVICE",
-        url = "${notification.service.url}"
+        name = "notification-service"
+       
 )
 public interface NotificationClient {
 
