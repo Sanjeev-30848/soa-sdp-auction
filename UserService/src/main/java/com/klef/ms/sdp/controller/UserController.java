@@ -102,16 +102,18 @@ public class UserController
     }
     
     @PostMapping("/create/room")
-    public ResponseEntity<RoomResponse> createRoom(
+    public ResponseEntity<?> createRoom(
             @RequestBody CreateRoomRequest cr) {
 
         System.out.println("Request received to create room");
 
         RoomResponse response = service.createRoom(cr);
+        if(response!=null) {
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }else {
+        	return ResponseEntity.status(503).body("Auction service unavailable");
+        }
     }
     
     @PostMapping("/updateroom/{id}")

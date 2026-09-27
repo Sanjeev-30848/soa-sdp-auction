@@ -2,6 +2,7 @@ package com.klef.ms.sdp.service;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -119,14 +120,14 @@ public class UserServiceImpl implements UserService
     @Override
     public UserResponse userLogin(LoginRequest request) {
 
-        User user = repository.findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password"));
+         Optional<User> optionalUser = repository.findByEmail(request.getEmail());
+                if(optionalUser.isEmpty()) {
+                	throw new RuntimeException("Invalid email or password");
+                }
+                	
+                User user = optionalUser.get();
 
-        if (!passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword())) {
-
+        if (!passwordEncoder.matches(request.getPassword(),user.getPassword())) {
             throw new RuntimeException("Invalid email or password");
         }
 
@@ -134,7 +135,7 @@ public class UserServiceImpl implements UserService
                 loadUserByUsername(user.getEmail());
 
         String token =
-                jwtUtil.generateToken(userDetails);
+                jwtUtil.generateToken(userDetails , user.getId() );
 
         return UserResponse.builder()
                 .id(user.getId())
@@ -145,6 +146,7 @@ public class UserServiceImpl implements UserService
                 .token(token)
                 .build();
     }
+    
     
     private UserResponse mapToResponse(User user)
     {
@@ -166,8 +168,16 @@ public class UserServiceImpl implements UserService
 		return auctionclient.createRoom(cr);
 	}
 
+	
+	public RoomResponse AuctionServiceFallBackString(CreateRoomRequest cr ,Throwable throwable) {
+		System.out.println("AuctionService is not available ");
+//		RoomResponse r = new RoomResponse();
+//		r = null;
+		return null;
+	}
+	
 	@Override
-	public UserDetails loadUserByUsername(String username) {
+	public UserDetails loadUserByUsername(String username ) {
 
 	    User user = repository.findByEmail(username)
 	            .orElseThrow(() ->
@@ -204,13 +214,6 @@ public class UserServiceImpl implements UserService
 		    System.out.println("AuctionService is not available");
 		    return null;
 		}
-	
-	public RoomResponse AuctionServiceFallBackString(CreateRoomRequest cr ,Throwable throwable) {
-		System.out.println("AuctionService is not available ");
-		RoomResponse r = new RoomResponse();
-		r = null;
-		return r;
-	}
 	
 	
 	@Override

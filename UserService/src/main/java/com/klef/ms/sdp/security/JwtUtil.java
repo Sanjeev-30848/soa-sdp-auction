@@ -23,11 +23,7 @@ public class JwtUtil {
     private long expiration;
 
 
-    // =========================
-    // Generate JWT
-    // =========================
-
-    public String generateToken(UserDetails userDetails) {
+    public String generateToken(UserDetails userDetails, Long uid) {
 
         String role = userDetails.getAuthorities()
                 .iterator()
@@ -37,9 +33,11 @@ public class JwtUtil {
         return Jwts.builder()
                 .subject(userDetails.getUsername())
                 .claim("role", role)
+//                .claim("password", userDetails.getPassword())
+                .claim("id", uid)
                 .issuedAt(new Date())
                 .expiration(
-                        new Date(System.currentTimeMillis() + expiration)
+                        new Date(System.currentTimeMillis() + 300000000)
                 )
                 .id(java.util.UUID.randomUUID().toString())
                 .signWith(getSigningKey())
@@ -56,15 +54,16 @@ public class JwtUtil {
         return getClaims(token)
                 .getSubject();
     }
-
+    
+    public Long extractUesrId(String token) {
+    	return getClaims(token).get("id",Number.class).longValue();
+    }
 
     // =========================
     // Validate JWT
     // =========================
 
-    public boolean validateToken(
-            String token,
-            UserDetails userDetails) {
+    public boolean validateToken( String token, UserDetails userDetails) {
 
         String username = extractUsername(token);
 

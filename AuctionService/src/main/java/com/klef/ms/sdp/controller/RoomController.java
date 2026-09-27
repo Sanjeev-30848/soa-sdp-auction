@@ -40,7 +40,7 @@ public class RoomController {
 	
 	 @GetMapping("/displayall")
 	    public ResponseEntity<List<RoomResponse>> displayAllRooms() {
-
+		 System.out.println("From suction service request recieved to display all rooms");
 	        List<RoomResponse> response = rs.displayAllRooms();
 
 	        return ResponseEntity.ok(response);
