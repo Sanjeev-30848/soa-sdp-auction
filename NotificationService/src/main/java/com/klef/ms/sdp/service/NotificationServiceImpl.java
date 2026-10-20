@@ -26,10 +26,7 @@ public class NotificationServiceImpl implements NotificationService {
         // 1. Save notification as PENDING
 
         Notification notification = Notification.builder()
-                .userId(request.getUserId())
-                .customerName(request.getCustomerName())
                 .email(request.getEmail())
-                .phone(request.getPhone())
                 .subject(request.getSubject())
                 .message(request.getMessage())
                 .notificationType(request.getNotificationType())
