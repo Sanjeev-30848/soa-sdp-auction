@@ -7,6 +7,7 @@ import com.klef.ms.sdp.entity.RoomStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 
 @Data
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 //  when ever we use builder ,  we must ensure there is AllArgsConstructor
 @RequiredArgsConstructor
 @AllArgsConstructor
+//@NoArgsConstructor
 public class RoomResponse {
 
 	public Long id ;
@@ -24,8 +26,9 @@ public class RoomResponse {
 	
 	public LocalDateTime createdAt ;
 	
-    private Long createdBy;
+    public Long createdBy;
    
+    public String  accessType  ;
 
-    private RoomStatus status;
+    public RoomStatus status;
 }

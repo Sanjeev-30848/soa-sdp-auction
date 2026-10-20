@@ -45,6 +45,10 @@ public class Room {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private RoomStatus status;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(name = "AccessType", nullable = false)
+    private AccessType accessType ;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)

@@ -29,6 +29,8 @@ public class Product
     @Column(nullable = false)
     private String description;
 
+    private String imageUrl ;
+    
     @Column(nullable = false)
     private Double baseprice;
 }
