@@ -11,6 +11,7 @@ import com.klef.ms.sdp.client.UserClient;
 import com.klef.ms.sdp.dto.CreateRoomRequest;
 import com.klef.ms.sdp.dto.RoomResponse;
 import com.klef.ms.sdp.dto.UserResponse;
+import com.klef.ms.sdp.entity.AccessType;
 import com.klef.ms.sdp.entity.Room;
 import com.klef.ms.sdp.entity.RoomStatus;
 import com.klef.ms.sdp.repository.RoomRepository;
@@ -24,6 +25,7 @@ public class RoomServiceImpl implements RoomService {
 	
 	@Autowired
 	private UserClient userclient ;
+	
 	
 	
 	@Override
@@ -40,7 +42,7 @@ public class RoomServiceImpl implements RoomService {
 	    room.setCreatedBy(user.getId());
 	    room.setStatus(RoomStatus.DRAFT);
 	    room.setCreatedAt(LocalDateTime.now());
-
+	    room.setAccessType(AccessType.valueOf(request.getAccessType().toUpperCase()));
 	    Room saved = roomrepo.save(room);
 	    return mapToResponse(saved);
 	}
@@ -55,23 +57,24 @@ public class RoomServiceImpl implements RoomService {
 	}
 
 	@Override
-	public List<RoomResponse> displayAllRooms() {
-		List<Room> list = roomrepo.findAll() ;
-		
-		List<RoomResponse> reslist = list.stream()
-				.map(room-> new RoomResponse(
-					room.getId(),
-					room.getName(),
-					room.getDescription(),
-					room.getCreatedAt() ,
-					room.getCreatedBy() ,
-					room.getStatus() 
-					)
-						)
-				.toList();
-				
-		return reslist;
-	}
+		public List<RoomResponse> displayAllRooms() {
+		    List<Room> list = roomrepo.findAll();
+
+		    List<RoomResponse> reslist = list.stream()
+		        .map(room -> new RoomResponse(
+		            room.getId(),
+		            room.getName(),
+		            room.getDescription(),
+		            room.getCreatedAt(),
+		            room.getCreatedBy(),
+		            room.getAccessType().name(),
+		            room.getStatus()
+		        ))
+		        .toList();
+
+		    return reslist;
+		}
+	
 
 	@Override
 	public RoomResponse getRoomById(long id) {
@@ -155,6 +158,18 @@ public class RoomServiceImpl implements RoomService {
 	public boolean roomexists(Long id) {
 		return roomrepo.existsById(id);
 		
+	}
+
+
+	@Override
+	public String deleteRoom(Long id) {
+		Optional<Room> container = roomrepo.findById(id);
+		if(container.isEmpty()) {
+			return "Room doesnt exists";
+		}
+		Room r = container.get();
+		roomrepo.delete(r);
+		return "deleted Successfully";
 	}
 	
 	

@@ -11,13 +11,16 @@ import lombok.RequiredArgsConstructor;
 public class CreateRoomRequest {
 	
 	@NotBlank(message = "Auction room name is required")
-	private String name ;
+	public String name ;
 	
 	@NotBlank(message="Description is required")
-	private String description ;
+	public String description ;
 	
 	@NotNull
-	private Long adminId ;
+	public Long adminId ;
+	
+	@NotBlank(message = "Room Privacy required")
+	public String accessType ;
 	
 
 }

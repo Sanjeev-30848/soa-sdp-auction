@@ -17,4 +17,7 @@ public class ProductRequest
     @NotNull(message = "Base price is required")
     @Positive(message = "Base price must be greater than zero")
     private Double baseprice;
+    
+    private String imageUrl ;
+    
 }

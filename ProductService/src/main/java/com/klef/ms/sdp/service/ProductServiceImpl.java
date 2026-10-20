@@ -24,6 +24,7 @@ public class ProductServiceImpl implements ProductService
                 .name(request.getName())
                 .description(request.getDescription())
                 .baseprice(request.getBaseprice())
+                .imageUrl(request.getImageUrl())
                 .build();
 
         Product savedProduct = repository.save(product);

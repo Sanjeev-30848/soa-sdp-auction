@@ -9,6 +9,10 @@ import com.klef.ms.sdp.dto.UserResponse;
 
 public interface RoomService {
 
+//	public RoomResponse createPrivateRoom(CreateRoomRequest request);
+	public RoomResponse openRoom(long id);
+	public RoomResponse pauseRoom(long id);
+	
 	public RoomResponse createRoom(CreateRoomRequest request);
 	
 	public RoomResponse updateRoom(CreateRoomRequest request , Long roomId) ;
@@ -19,13 +23,15 @@ public interface RoomService {
 
 	public RoomResponse getRoomById(long id);
 
-	public RoomResponse openRoom(long id);
 
 	public RoomResponse startAuction(long id);
 	
-	public RoomResponse pauseRoom(long id);
 	
 	public UserResponse getUserById(Long id);
 	
 	public boolean roomexists(Long id);
+	
+	public String deleteRoom(Long id);
+	
+	
 }
