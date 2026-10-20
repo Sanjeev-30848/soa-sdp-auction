@@ -1,12 +1,14 @@
 
 name: Auto Merging Feature Branches
 
+
 on:
   push:
     branches:
-      - 'Jayadev/**'
-      - 'Sanjeev/**'
-      - 'Karthik/**'
+      - 'Jayadev'
+      - 'Sanjeev'
+      - 'Karthik'
+
 
 permissions:
   contents: write
