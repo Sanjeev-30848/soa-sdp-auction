@@ -12,6 +12,10 @@ on:
 
 permissions:
   contents: write
+concurrency:
+  group: auto-merge-main
+  cancel-in-progress: false
+
 
 jobs:
   merge-to-main:
