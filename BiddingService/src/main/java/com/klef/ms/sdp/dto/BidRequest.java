@@ -24,7 +24,7 @@ public class BidRequest {
 	private Long userId ;
 	
 	@NotNull(message="Amount is required")
-	private BigDecimal amount ;
+	private Long amount ;
 	
 	
 }

@@ -40,8 +40,7 @@ public class ProductController
 
     // Add product
     @PostMapping("/add")
-    public ResponseEntity<ProductResponse> saveProduct(@Valid @RequestBody ProductRequest request)
-    {
+    public ResponseEntity<ProductResponse> saveProduct(@Valid @RequestBody ProductRequest request) {
         return new ResponseEntity<>(service.saveProduct(request), HttpStatus.CREATED);
     }
 
@@ -66,6 +65,11 @@ public class ProductController
         return ResponseEntity.ok(service.updateProduct(id, request));
     }
 
+    @GetMapping("/room/{id}")
+    public List<ProductResponse> findProductsOfRoom(@PathVariable Long id) {
+        return service.findProductsOfRoom(id);
+    }
+    
     // Delete product
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteProduct(@PathVariable Long id) 
@@ -73,4 +77,12 @@ public class ProductController
         service.deleteProduct(id);
         return ResponseEntity.ok("Product deleted successfully");
     }
+ 
+//    @PutMapping("/")
+//    public void updateState() {
+//    	
+//    }
+//    
+    
+    
 }

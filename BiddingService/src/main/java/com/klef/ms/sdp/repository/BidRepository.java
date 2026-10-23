@@ -31,4 +31,8 @@ public interface BidRepository  extends JpaRepository<Bid, Long> {
 
 	    List<Bid> findByRoomIdOrderByAmountDesc(Long roomId);
 	
+	    @Query("select b from Bid b where productId = :pid and b.status= :status "
+	    		+ "Order by b.amount desc , b.bidTime desc ")
+	    List<Bid> getAllBids(@Param("pid") Long pid , @Param("status") String status);
+	    
 }

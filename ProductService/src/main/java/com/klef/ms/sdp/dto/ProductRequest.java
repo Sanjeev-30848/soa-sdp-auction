@@ -10,6 +10,9 @@ public class ProductRequest
 {
     @NotBlank(message = "Name is required")
     private String name;
+    
+    @NotNull
+    private Long rid ;
 
     @NotBlank(message = "Description is required")
     private String description;

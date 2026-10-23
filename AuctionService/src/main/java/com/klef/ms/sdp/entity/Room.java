@@ -57,4 +57,21 @@ public class Room {
     @UpdateTimestamp
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
+    
+    @Column(name = "duration_seconds", nullable = false)
+    @Builder.Default
+    private Integer durationSeconds = 60;
+
+    @Column(name = "remaining_seconds")
+    private Integer remainingSeconds;
+
+    @Column(name = "current_product_id")
+    private Long currentProductId;
+    
+    @Column(name = "start_time")
+    private LocalDateTime startTime;
+
+    @Column(name = "end_time")
+    private LocalDateTime endTime;
+
 }

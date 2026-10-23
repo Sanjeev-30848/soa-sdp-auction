@@ -10,9 +10,7 @@ public interface BidService {
 	
 	public String addBid(BidRequest request );
 	
-	
-	
-	  Long getwinner(Long productId);
+	Long getwinner(Long productId);
 	
 	public List<Long> getAllWinners(Long roomId);
 	

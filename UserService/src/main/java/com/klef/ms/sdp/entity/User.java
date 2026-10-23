@@ -1,4 +1,6 @@
 package com.klef.ms.sdp.entity;
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -37,7 +39,11 @@ public class User
 	@Column(nullable = false, unique = true)
 	private String contact;
 	
+	@Column(nullable=false)
+	private Long balance;
+	
 	@Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
+	
 }

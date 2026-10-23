@@ -36,7 +36,7 @@ public class Bid {
 	@Column(name ="product_id",nullable=false )
 	private Long productId ;
 	@Column(nullable=false,precision = 12 , scale = 2)
-	private BigDecimal amount ;
+	private Long amount ;
 	
 	@Enumerated(EnumType.STRING)
 	@Column(nullable=false,name="bid_status")

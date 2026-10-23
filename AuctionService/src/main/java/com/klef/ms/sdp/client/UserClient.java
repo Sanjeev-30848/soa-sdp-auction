@@ -14,6 +14,9 @@ public interface UserClient {
 
 	  @GetMapping("/user/display/{id}")
 	    UserResponse getUserById(@PathVariable("id") Long id);
+
+	  @GetMapping("/user/me")
+	    UserResponse getCurrentUser();
 	  
 	  
 }

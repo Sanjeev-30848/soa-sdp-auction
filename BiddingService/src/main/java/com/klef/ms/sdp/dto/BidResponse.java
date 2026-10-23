@@ -16,6 +16,7 @@ public class BidResponse {
 	private Double amount;
 	
 	private Long productId ;
+	private Long userId ;
 	
 	private Long roomId ;
 	

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.klef.ms.sdp.client.UserClient;
@@ -29,7 +30,7 @@ public class BidController {
     
 
     @PostMapping("/addbid")
-    public ResponseEntity<String> addBid(@RequestBody BidRequest request) {
+    public ResponseEntity<String> addBid(@Valid @RequestBody BidRequest request) {
 
         String response = bidservice.addBid(request);
         return ResponseEntity.status(201).body(response);
@@ -44,6 +45,7 @@ public class BidController {
     public ResponseEntity<UserResponse> getWinner(@PathVariable Long productId) {
 
         Long winner = bidservice.getwinner(productId);
+	    if (winner == null) return ResponseEntity.noContent().build();
         	UserResponse user = getUser(winner);
         return ResponseEntity.ok(user);
     }

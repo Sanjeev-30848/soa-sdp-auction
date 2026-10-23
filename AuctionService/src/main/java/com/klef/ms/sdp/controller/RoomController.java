@@ -73,6 +73,11 @@ public class RoomController {
 	        return ResponseEntity.ok(response);
 	    }
 
+	    @PutMapping("/{id}/resume")
+	    public ResponseEntity<RoomResponse> resumeRoom(@PathVariable long id) {
+	        return ResponseEntity.ok(rs.resumeAuction(id));
+	    }
+
 	    @PutMapping("/{id}/end")
 	    public ResponseEntity<RoomResponse> endRoom( @PathVariable long id) {
 	        RoomResponse response = rs.endRoom(id);

@@ -1,9 +1,9 @@
 package com.klef.ms.sdp.service;
 
-import com.klef.ms.sdp.dto.NotificationRequest;
+import com.klef.ms.sdp.dto.InvitationRequest;
 
 public interface NotificationService {
 	
-    void sendNotification(NotificationRequest request);
+    void sendNotification(InvitationRequest request);
     
 }
