@@ -4,6 +4,7 @@ package com.klef.ms.sdp.service;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.klef.ms.sdp.client.UserClient;
 import com.klef.ms.sdp.client.ProductClient;
 import com.klef.ms.sdp.dto.CreateRoomRequest;
+import com.klef.ms.sdp.dto.ProductResponse;
 import com.klef.ms.sdp.dto.RoomResponse;
 import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.entity.AccessType;
@@ -119,51 +121,149 @@ public class RoomServiceImpl implements RoomService {
         return mapToResponse(room);
     }
 
-    // START AUCTION
-//    @Override
-//    @Transactional
-//    public RoomResponse startAuction(long id) {
-//
-//        Room room = getRoomForUpdate(id);
-//
-//        if (room.getStatus() != RoomStatus.OPEN) {
-//            throw new ResponseStatusException(
-//                HttpStatus.CONFLICT,
-//                "Room must be OPEN before starting the auction"
-//            );
-//        }
-//
-//        List<com.klef.ms.sdp.dto.ProductResponse> products =
-//                productClient.getProductsForRoom(id);
-//
-//        if (products == null || products.isEmpty()) {
-//            throw new ResponseStatusException(
-//                HttpStatus.BAD_REQUEST,
-//                "Add products before starting the auction"
-//            );
-//        }
-//
-//        Long firstProductId = products.stream()
-//                .filter(product -> product.getId() != null)
-//                .map(com.klef.ms.sdp.dto.ProductResponse::getId)
-//                .min(Long::compareTo)
-//                .orElseThrow(() -> new ResponseStatusException(
-//                    HttpStatus.BAD_REQUEST,
-//                    "No valid products found"
-//                ));
-//
-//        LocalDateTime now = LocalDateTime.now();
-//
-//        room.setCurrentProductId(firstProductId);
-//        room.setRemainingSeconds(room.getDurationSeconds());
-//        room.setStartTime(now);
-//        room.setEndTime(now.plusSeconds(room.getDurationSeconds()));
-//        room.setStatus(RoomStatus.LIVE);
-//
-//        roomrepo.save(room);
-//
-//        return mapToResponse(room);
-//    }
+ // ---------- START AUCTION ----------
+    @Override
+    @Transactional
+    public RoomResponse startAuction(long id) {
+        // 1) Feign call OUTSIDE the pessimistic lock window.
+        List<ProductResponse> products = productClient.getProductsForRoom(id);
+        if (products == null || products.isEmpty()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Add products before starting the auction"
+            );
+        }
+        // Preserve the order returned by ProductService; fall back to min id.
+        Long firstProductId = products.stream()
+                .map(ProductResponse::getId)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElseGet(() -> products.stream()
+                        .map(ProductResponse::getId)
+                        .filter(Objects::nonNull)
+                        .min(Long::compareTo)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST, "No valid products found")));
+
+        // 2) Now take the row lock.
+        Room room = getRoomForUpdate(id);
+
+        if (room.getStatus() != RoomStatus.OPEN) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Room must be OPEN before starting the auction"
+            );
+        }
+        if (room.getDurationSeconds() == null || room.getDurationSeconds() < 1) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Room duration is not configured"
+            );
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        int duration = room.getDurationSeconds();
+
+        room.setCurrentProductId(firstProductId);
+        room.setRemainingSeconds(duration);
+        room.setStartTime(now);
+        room.setEndTime(now.plusSeconds(duration));
+        room.setStatus(RoomStatus.LIVE);
+
+        return mapToResponse(roomrepo.save(room));
+    }
+
+    // ---------- PAUSE AUCTION ----------
+    @Override
+    @Transactional
+    public RoomResponse pauseRoom(long id) {
+        Room room = getRoomForUpdate(id);
+
+        if (room.getStatus() != RoomStatus.LIVE) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Only a LIVE room can be paused"
+            );
+        }
+        if (room.getEndTime() == null) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Room has no active end time"
+            );
+        }
+
+        long remaining = Math.max(
+            0,
+            Duration.between(LocalDateTime.now(), room.getEndTime()).toSeconds()
+        );
+
+        room.setRemainingSeconds((int) remaining);
+
+        if (remaining == 0) {
+            // No time left — treat pause as auto-complete rather than storing 0.
+            room.setStatus(RoomStatus.COMPLETED);
+            room.setEndedAt(LocalDateTime.now());
+            room.setEndTime(LocalDateTime.now());
+        } else {
+            room.setEndTime(null);
+            room.setStatus(RoomStatus.PAUSE);
+        }
+
+        return mapToResponse(roomrepo.save(room));
+    }
+
+    // ---------- RESUME AUCTION ----------
+    @Override
+    @Transactional
+    public RoomResponse resumeAuction(long id) {
+        Room room = getRoomForUpdate(id);
+
+        if (room.getStatus() != RoomStatus.PAUSE) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Only a PAUSE room can be resumed"
+            );
+        }
+
+        int remaining = room.getRemainingSeconds() == null
+                ? 0
+                : room.getRemainingSeconds();
+
+        if (remaining <= 0) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "No time remains to resume this product"
+            );
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        // Do NOT reset startTime — keep the original start.
+        room.setEndTime(now.plusSeconds(remaining));
+        room.setStatus(RoomStatus.LIVE);
+
+        return mapToResponse(roomrepo.save(room));
+    }
+
+    // ---------- END ROOM ----------
+    @Override
+    @Transactional
+    public RoomResponse endRoom(long id) {
+        Room room = getRoomForUpdate(id);
+
+        if (room.getStatus() == RoomStatus.COMPLETED
+                || room.getStatus() == RoomStatus.CANCELLED) {
+            // Idempotent — return current state rather than overwriting timestamps.
+            return mapToResponse(room);
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        room.setStatus(RoomStatus.COMPLETED);
+        room.setEndTime(now);
+        room.setEndedAt(now);          // requires endedAt to NOT be @UpdateTimestamp
+        room.setRemainingSeconds(0);
+
+        return mapToResponse(roomrepo.save(room));
+    }
 
     // PAUSE AUCTION
 //    @Override
