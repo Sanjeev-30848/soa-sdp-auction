@@ -42,14 +42,14 @@ public class UserController
     }
     
     @GetMapping("/test")
-    public String Test()
-    {
+    public String Test() {
     	return "User service is running";
     }
 
     // Add user - Public
     @PostMapping("/add")
-    public ResponseEntity<UserResponse> saveUser( @Valid @RequestBody UserRequest request) 
+    public ResponseEntity<UserResponse> saveUser(
+            @Valid @RequestBody UserRequest request) 
     {
     	System.out.println("Request recieved to create user");
         return new ResponseEntity<>(service.saveUser(request),HttpStatus.CREATED);
@@ -57,7 +57,8 @@ public class UserController
 
     // Login - Public
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> userlogin(@Valid @RequestBody LoginRequest request) 
+    public ResponseEntity<UserResponse> userlogin(
+            @Valid @RequestBody LoginRequest request) 
     {
     	System.out.println("Request recieved to login");
         UserResponse response = service.userLogin(request);
@@ -108,14 +109,9 @@ public class UserController
     }
     
     @PostMapping("/create/room")
-<<<<<<< HEAD
-    public ResponseEntity<RoomResponse> createRoom(@RequestBody CreateRoomRequest cr)
-    {
-=======
     public ResponseEntity<?> createRoom(
             @RequestBody CreateRoomRequest cr) {
 
->>>>>>> 36248d3df41cf2df98514e05e15502fe4efdf8f7
         System.out.println("Request received to create room");
 
         RoomResponse response = service.createRoom(cr);
@@ -128,7 +124,9 @@ public class UserController
     }
     
     @PostMapping("/updateroom/{id}")
-    public ResponseEntity<RoomResponse> updateRoom(@RequestBody CreateRoomRequest cr, @PathVariable Long id) {
+    public ResponseEntity<RoomResponse> updateRoom(
+            @RequestBody CreateRoomRequest cr,
+            @PathVariable Long id) {
 
         System.out.println("Request received to update room");
 
@@ -136,10 +134,6 @@ public class UserController
 
         return ResponseEntity.ok(response);
     }
-<<<<<<< HEAD
-  
-   
-=======
     
     @GetMapping("/getusers")
     public ResponseEntity<List<UserResponse>> getUsers() {
@@ -147,11 +141,8 @@ public class UserController
     	return ResponseEntity.ok(response);
     }
     
->>>>>>> 36248d3df41cf2df98514e05e15502fe4efdf8f7
     @GetMapping("/displayallrooms")
-
     public ResponseEntity<List<RoomResponse>> displayAllRooms() {
-
     	System.out.println("Request recieved to display rooms");
     	return ResponseEntity.status(200).body(service.displayAllRooms());
     }

@@ -14,8 +14,8 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
 @Component
-public class JwtUtil 
-{
+public class JwtUtil {
+
     @Value("${jwt.secret}")
     private String SECRET;
 
@@ -23,15 +23,7 @@ public class JwtUtil
     private long expiration;
 
 
-<<<<<<< HEAD
-    // =========================
-    // Generate JWT
-    // =========================
-    public String generateToken(UserDetails userDetails) 
-    {
-=======
     public String generateToken(UserDetails userDetails, Long uid) {
->>>>>>> 36248d3df41cf2df98514e05e15502fe4efdf8f7
 
         String role = userDetails.getAuthorities()
                 .iterator()
@@ -55,7 +47,7 @@ public class JwtUtil
 
     // =========================
     // Extract username/email
-
+    // =========================
 
     public String extractUsername(String token) {
 

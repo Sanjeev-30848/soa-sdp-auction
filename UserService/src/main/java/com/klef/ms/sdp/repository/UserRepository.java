@@ -37,8 +37,8 @@ public interface UserRepository extends JpaRepository<User, Long>
         """)
     int deductBalance(@Param("id") Long id, @Param("amount") Long amount);
 
-//    @Modifying
-//    @Transactional
+    @Modifying
+    @Transactional
     @Query("UPDATE User u SET u.balance = :amount WHERE u.id = :id")
     int setBalance(@Param("amount") Long amount, @Param("id") Long id);
     

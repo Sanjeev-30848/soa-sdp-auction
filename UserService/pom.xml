@@ -127,14 +127,11 @@
 	<groupId>org.springframework.cloud</groupId>
 	<artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
 	</dependency>
-<<<<<<< HEAD
 
-=======
 	 <dependency>
 <groupId>org.springframework.boot</groupId>
 <artifactId>spring-boot-starter-actuator</artifactId>
 </dependency>
->>>>>>> 36248d3df41cf2df98514e05e15502fe4efdf8f7
 	</dependencies>
 
 	<build>
