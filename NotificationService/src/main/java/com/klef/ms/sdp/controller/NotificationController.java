@@ -3,6 +3,7 @@ package com.klef.ms.sdp.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.klef.ms.sdp.dto.InvitationRequest;
 import com.klef.ms.sdp.dto.NotificationRequest;
 import com.klef.ms.sdp.service.NotificationService;
 
@@ -22,13 +23,18 @@ public class NotificationController {
 	   
 	   return ResponseEntity.ok("notication-service");
    }
-    
     @PostMapping("/send")
-    public ResponseEntity<String> sendNotification( @Valid @RequestBody NotificationRequest request) {
+    public ResponseEntity<String> sendNotification(
+            @Valid @RequestBody InvitationRequest request) {
 
-        notificationService.sendNotification(request);
+        try {
+            notificationService.sendNotification(request);
 
-        return ResponseEntity.ok(
-                    "Notification sent successfully");
+            return ResponseEntity.ok("Notification sent successfully");
+
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(
+                    "Failed to send notification: " + e.getMessage());
+        }
     }
 }

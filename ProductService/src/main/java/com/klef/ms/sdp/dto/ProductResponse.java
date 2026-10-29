@@ -8,7 +8,10 @@ import lombok.Data;
 public class ProductResponse 
 {
     private Long id;
+    private Long rid ;
     private String name;
     private String description;
     private Double baseprice;
+    
+    private String imageUrl ;
 }

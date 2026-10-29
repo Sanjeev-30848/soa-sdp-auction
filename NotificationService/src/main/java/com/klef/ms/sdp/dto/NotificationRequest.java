@@ -11,17 +11,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class NotificationRequest {
 
-    private Long userId;
-
-    private String customerName;
 
     private String email;
-
-    private String phone;
-
-    private String subject;
-
-    private String message;
-
+    
     private String notificationType;
 }

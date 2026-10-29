@@ -29,10 +29,7 @@ public class JwtFilter extends OncePerRequestFilter
     private UserService service;
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain chain)
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
         String path = request.getServletPath();
@@ -76,7 +73,8 @@ public class JwtFilter extends OncePerRequestFilter
 
             // Extract username/email from token
             String username = jwtUtil.extractUsername(token);
-
+//            	extracting user id ;
+            Long uid = jwtUtil.extractUesrId(token);
             System.out.println(
                     "Username from JWT = " + username
             );

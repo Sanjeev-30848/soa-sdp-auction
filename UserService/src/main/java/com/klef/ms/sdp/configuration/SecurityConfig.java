@@ -28,14 +28,12 @@ public class SecurityConfig
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(
-        HttpSecurity http,
-        JwtFilter jwtFilter) throws Exception 
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception 
     {
         http
-            .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf.disable()) // not to send csrf token .
             .formLogin(form -> form.disable()) // to avoid 
-            .httpBasic(httpBasic -> httpBasic.disable())
+            .httpBasic(httpBasic -> httpBasic.disable())  
 
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
