@@ -1,0 +1,148 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: soadb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d soadb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  eureka-server:
+    build:
+      context: ./EurekaServer
+    ports:
+      - "8761:8761"
+
+  api-gateway:
+    build:
+      context: ./APIGateway
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+      USER_SERVICE_URL: http://user-service:9001
+      PRODUCT_SERVICE_URL: http://product-service:9002
+      AUCTION_SERVICE_URL: http://auction-service:9003
+      BIDDING_SERVICE_URL: http://bidding-service:9004
+    depends_on:
+      eureka-server:
+        condition: service_started
+    ports:
+      - "9000:9000"
+
+  user-service:
+    build:
+      context: ./UserService
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/soadb
+      DB_USERNAME: postgres
+      DB_PASSWORD: root
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: user-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "9001:9001"
+
+  product-service:
+    build:
+      context: ./ProductService
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/soadb
+      DB_USERNAME: postgres
+      DB_PASSWORD: root
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: product-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "9002:9002"
+
+  auction-service:
+    build:
+      context: ./AuctionService
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/soadb
+      DB_USERNAME: postgres
+      DB_PASSWORD: root
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: auction-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "9003:9003"
+
+  bidding-service:
+    build:
+      context: ./BiddingService
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/soadb
+      DB_USERNAME: postgres
+      DB_PASSWORD: root
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: bidding-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "9004:9004"
+
+  payment-service:
+    build:
+      context: ./PaymentService
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/soadb
+      DB_USERNAME: postgres
+      DB_PASSWORD: root
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: payment-service
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "7001:7001"
+
+  notification-service:
+    build:
+      context: ./NotificationService
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/soaadb
+      DB_USERNAME: postgres
+      DB_PASSWORD: root
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: notification-service
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "9005:9005"
+
+volumes:
+  postgres-data:

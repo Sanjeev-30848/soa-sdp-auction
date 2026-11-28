@@ -61,3 +61,21 @@ The project follows a microservices architecture where each service is responsib
                            | Shared PostgreSQL |
                            |     Database      |
                            +-------------------+
+```
+
+## Run with Docker Compose
+
+From the repository root, start the services and PostgreSQL with:
+
+```sh
+docker compose up --build
+```
+
+The API Gateway is available at `http://localhost:9000`, and the Eureka
+dashboard is at `http://localhost:8761`. Stop the stack with
+`docker compose down`. The PostgreSQL data is kept in a named volume.
+
+Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`,
+`MAIL_USERNAME`, and `MAIL_PASSWORD` in the environment to enable the payment
+and email integrations. The Compose defaults are intended for local
+development.
