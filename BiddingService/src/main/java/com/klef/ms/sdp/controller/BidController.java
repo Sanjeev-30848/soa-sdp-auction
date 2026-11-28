@@ -9,12 +9,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.klef.ms.sdp.client.UserClient;
 import com.klef.ms.sdp.dto.BidRequest;
 import com.klef.ms.sdp.dto.BidResponse;
 import com.klef.ms.sdp.dto.UserResponse;
+import com.klef.ms.sdp.dto.WinnerResponse;
 import com.klef.ms.sdp.service.BidService;
 
 @RestController
@@ -29,7 +31,7 @@ public class BidController {
     
 
     @PostMapping("/addbid")
-    public ResponseEntity<String> addBid(@RequestBody BidRequest request) {
+    public ResponseEntity<String> addBid(@Valid @RequestBody BidRequest request) {
 
         String response = bidservice.addBid(request);
         return ResponseEntity.status(201).body(response);
@@ -40,21 +42,23 @@ public class BidController {
     		return "Bidding service";
     	}
     	
-    @GetMapping("/winner/{productId}")
-    public ResponseEntity<UserResponse> getWinner(@PathVariable Long productId) {
+    	// BidController.java
+    	@PostMapping("/settle/{productId}")
+    	public ResponseEntity<WinnerResponse> settleWinner(@PathVariable Long productId) {
+    	    return ResponseEntity.ok(bidservice.getwinner(productId));
+    	}
 
-        Long winner = bidservice.getwinner(productId);
-        	UserResponse user = getUser(winner);
-        return ResponseEntity.ok(user);
-    }
-
-    @GetMapping("/winners/room/{roomId}")
-    public ResponseEntity<List<Long>> getAllWinners(@PathVariable Long roomId) {
-
-        List<Long> winners = bidservice.getAllWinners(roomId);
-
-        return ResponseEntity.ok(winners);
-    }
+    	// Optional GET variant so the frontend can read the result without settling
+    	@GetMapping("/result/{productId}")
+    	public ResponseEntity<WinnerResponse> getWinner(@PathVariable Long productId) {
+    	    // same method, idempotent — safe to call repeatedly
+    	    return ResponseEntity.ok(bidservice.getwinner(productId));
+    	}
+    	
+    	@GetMapping("/winners/room/{roomId}")
+    	public ResponseEntity<List<WinnerResponse>> getAllWinners(@PathVariable Long roomId) {
+    	    return ResponseEntity.ok(bidservice.getAllWinners(roomId));
+    	}
 
     @GetMapping("/history/product/{productId}")
     public ResponseEntity<List<BidResponse>> getBidHistoryForProduct(

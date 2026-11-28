@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.http.ResponseEntity;
 
 import com.klef.ms.sdp.dto.CreateRoomRequest;
@@ -62,6 +64,11 @@ public class UserController
         UserResponse response = service.userLogin(request);
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal UserDetails principal) {
+        return ResponseEntity.ok(service.getUserByEmail(principal.getUsername()));
     }
 
     // Display all users - JWT Required
@@ -128,12 +135,31 @@ public class UserController
         return ResponseEntity.ok(response);
     }
     
-    
+    @GetMapping("/getusers")
+    public ResponseEntity<List<UserResponse>> getUsers() {
+    	List<UserResponse> response = service.getUsers();
+    	return ResponseEntity.ok(response);
+    }
     
     @GetMapping("/displayallrooms")
     public ResponseEntity<List<RoomResponse>> displayAllRooms() {
     	System.out.println("Request recieved to display rooms");
     	return ResponseEntity.status(200).body(service.displayAllRooms());
+    }
+    
+    @GetMapping("/getbalance/{id}")
+    public ResponseEntity<Long> getUserBalance(@PathVariable Long id) {
+        Long balance =service.getUserBalance(id);
+        return ResponseEntity.ok(balance);
+    }
+
+    @PutMapping("/deduct/{id}/{amount}")
+    public ResponseEntity<Long> deductAmount(
+            @PathVariable Long id,
+            @PathVariable Long amount) {
+
+     Long new_balance	= service.deductAmount(id, amount);
+        return ResponseEntity.ok(new_balance);
     }
     
     

@@ -1,5 +1,54 @@
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+/.metadata/
+=======
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+.metadata/ 
+>>>>>>> origin/Sanjeev
+=======
+=======
+>>>>>>> f6a8eb1a3bdc423d3d72ea32fb2cacde2c2a3d42
 .metadata/
 target/
 .classpath
 .project
+<<<<<<< HEAD
 .settings/
+bin/
+>>>>>>> 81485a6714963e4af1ab23e18b0c344b89b53b75
+=======
+.settings/
+>>>>>>> f6a8eb1a3bdc423d3d72ea32fb2cacde2c2a3d42

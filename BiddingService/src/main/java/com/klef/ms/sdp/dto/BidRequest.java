@@ -8,10 +8,12 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor
 @Builder
+@NoArgsConstructor
 public class BidRequest {
 
 	@NotNull(message="product id is required")
@@ -24,7 +26,7 @@ public class BidRequest {
 	private Long userId ;
 	
 	@NotNull(message="Amount is required")
-	private BigDecimal amount ;
+	private Long amount ;
 	
 	
 }

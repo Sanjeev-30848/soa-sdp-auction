@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import javax.management.RuntimeErrorException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -19,6 +21,8 @@ import com.klef.ms.sdp.dto.RoomResponse;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.entity.User;
+import com.klef.ms.sdp.entity.UserRole;
+import com.klef.ms.sdp.exception.UserNotFoundException;
 import com.klef.ms.sdp.repository.UserRepository;
 import com.klef.ms.sdp.security.JwtUtil;
 
@@ -59,6 +63,7 @@ public class UserServiceImpl implements UserService
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .contact(request.getContact())
+                .balance(10000L)
                 .role(request.getRole())
                 .build();
 
@@ -82,6 +87,13 @@ public class UserServiceImpl implements UserService
         User user = repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("User not found with id : " + id));
+        return mapToResponse(user);
+    }
+
+    @Override
+    public UserResponse getUserByEmail(String email) {
+        User user = repository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
         return mapToResponse(user);
     }
 
@@ -228,6 +240,67 @@ public class UserServiceImpl implements UserService
 		System.out.println("Auction service  unavaialble for a while ");
 		return Collections.emptyList();
 		
+	}
+
+	@Override
+	public List<UserResponse> getUsers() {
+	    return repository.findByRole(UserRole.USER)
+	            .stream()
+	            .map(user -> {
+	                UserResponse response = new UserResponse();
+	                response.setId(user.getId());
+	                response.setName(user.getName());
+	                response.setEmail(user.getEmail());
+	                response.setContact(user.getContact());
+	                response.setRole(user.getRole());
+	                return response;
+	            })
+	            .toList();
+	}
+
+	public User getUser(Long id) {
+	    Optional<User> container = repository.findById(id);
+
+	    if (container.isEmpty()) {
+	        throw new UserNotFoundException("User not found with id: " + id);
+	    }
+
+	    User u = container.get();
+	    return u;
+	}
+	
+	@Override
+	public Long getUserBalance(Long id) {
+				User u = getUser(id);
+				return u.getBalance();
+	}
+
+	@Override
+	public Long deductAmount(Long id, Long amount) {
+
+	    int result = repository.deductBalance(id, amount);
+
+	    if (result == 0) {
+	        throw new RuntimeException(
+	            "User not found or insufficient balance"
+	        );
+	    }
+
+	    return getUserBalance(id);
+	}
+
+	@Override
+	public Long SetBalance(Long id) {
+
+	    getUser(id); // Verify that the user exists
+
+	    int result = repository.setBalance(10000L, id);
+
+	    if (result == 0) {
+	        throw new RuntimeException("Failed to set user balance");
+	    }
+
+	    return getUserBalance(id);
 	}
 	
 		

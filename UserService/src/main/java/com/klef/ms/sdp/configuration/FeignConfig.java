@@ -9,8 +9,9 @@ import feign.RequestInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Configuration
-public class FeignConfig {
 
+public class FeignConfig
+{
     @Bean
     public RequestInterceptor jwtInterceptor() {
 

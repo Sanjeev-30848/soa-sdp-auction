@@ -18,17 +18,19 @@ import lombok.RequiredArgsConstructor;
 //@NoArgsConstructor
 public class RoomResponse {
 
-	public Long id ;
-	
-	public String name ;
-	
-	public String description ; 
-	
-	public LocalDateTime createdAt ;
-	
-    public Long createdBy;
-   
-    public String  accessType  ;
 
+    public Long id;
+    public String name;
+    public String description;
+    public LocalDateTime createdAt;
+    public Long createdBy;
+    public String accessType;
     public RoomStatus status;
+
+    public Integer durationSeconds;
+    public Integer remainingSeconds;
+    public Long currentProductId;
+    public LocalDateTime startTime;
+    public LocalDateTime endTime;
+    
 }

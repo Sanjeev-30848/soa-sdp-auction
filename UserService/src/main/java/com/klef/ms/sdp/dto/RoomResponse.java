@@ -14,7 +14,9 @@ import lombok.RequiredArgsConstructor;
 //  when ever we use builder ,  we must ensure there is AllArgsConstructor
 @RequiredArgsConstructor
 @AllArgsConstructor
-public class RoomResponse {
+
+public class RoomResponse 
+{
 
 	public Long id ;
 	
@@ -26,6 +28,9 @@ public class RoomResponse {
 	
     private Long createdBy;
    
-
     private String status;
+
 }
+
+
+

@@ -15,8 +15,17 @@ public interface UserService {
     UserResponse saveUser(UserRequest request);
 
     List<UserResponse> getAllUsers();
+    
+    List<UserResponse> getUsers();
 
     UserResponse getUserById(Long id);
+    UserResponse getUserByEmail(String email);
+    
+    Long getUserBalance(Long id);
+    
+    Long deductAmount(Long id , Long amount);
+    
+    Long SetBalance(Long id);
 
     UserResponse updateUser(Long id, UserRequest request);
 

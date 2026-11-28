@@ -23,6 +23,7 @@ public interface RoomService {
 
 	public RoomResponse getRoomById(long id);
 
+	public RoomResponse resumeAuction(long id);
 
 	public RoomResponse startAuction(long id);
 	
@@ -35,3 +36,4 @@ public interface RoomService {
 	
 	
 }
+
